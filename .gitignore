@@ -1,0 +1,17 @@
+target/
+dist/
+bin/
+.project
+.classpath
+.settings/
+.metadata/
+.backup*/
+*.log
+.env
+.env.*
+*.sql.gz
+*.dump
+*.war
+*.class
+.idea/
+.vscode/

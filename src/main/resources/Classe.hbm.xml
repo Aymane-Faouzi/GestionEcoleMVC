@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<hibernate-mapping package="entities">
+    <!-- Association entre la classe Java et sa table SQL. -->
+    <class name="Classe" table="classe" lazy="false">
+        <id name="id" type="integer" column="id">
+            <generator class="identity"/>
+        </id>
+        <!-- Les relations many-to-one créent des clés étrangères. -->
+        <property name="nom" length="100" not-null="true" unique="true"/>
+    </class>
+</hibernate-mapping>

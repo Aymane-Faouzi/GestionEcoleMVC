@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<hibernate-mapping package="entities">
+    <class name="ChargeHebdomadaire" table="charge_hebdomadaire" lazy="false">
+        <id name="id" type="integer" column="id"><generator class="identity"/></id>
+        <many-to-one name="enseignant" class="Enseignant" column="enseignant_id" not-null="true" unique="true" lazy="false"/>
+        <property name="minutesMax" column="minutes_max" not-null="true"/>
+    </class>
+</hibernate-mapping>

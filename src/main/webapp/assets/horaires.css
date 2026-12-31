@@ -1,0 +1,5 @@
+.planning-filter{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.planning-filter .field{flex:1;max-width:460px;min-width:200px}
+.planning-filter .btn{min-height:42px}
+.planning-stats .stat{min-width:0}
+@media(max-width:800px){.planning-filter{align-items:stretch;flex-direction:column}.planning-filter .field{max-width:none;min-width:0}.planning-stats{grid-template-columns:1fr}}

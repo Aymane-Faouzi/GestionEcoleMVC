@@ -1,0 +1,59 @@
+/* Aperçu à l'écran et impression A4 des documents scolaires. */
+* { box-sizing: border-box; }
+body { margin: 0; padding: 28px 16px; background: #edf2f3; color: #182d39; font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; line-height: 1.6; }
+.document-layout { max-width: 850px; margin: 0 auto; }
+.document-actions { display: flex; align-items: center; justify-content: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.action { display: inline-block; padding: 10px 15px; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid transparent; }
+.secondary { background: #fff; color: #173c48; border-color: #d5e0e3; }
+.primary { margin-left: auto; color: #fff; background: #19766d; }
+.action:focus-visible { outline: 3px solid #75aca5; outline-offset: 2px; }
+.document-paper { margin: 0; background: #fff; padding: 42px 46px; min-height: 770px; border: 1px solid #d5e0e3; box-shadow: 0 7px 22px rgba(24,45,57,.08); }
+.document-header { display: flex; gap: 13px; align-items: center; border-bottom: 2px solid #19766d; padding-bottom: 22px; margin-bottom: 36px; }
+.document-logo { width: 46px; height: 46px; border-radius: 11px; color: #fff; background: #19766d; display: grid; place-items: center; font-size: 27px; font-weight: 800; }
+.document-header p { margin: 0; color: #51646d; font-size: 13px; }
+.document-header .document-brand { color: #182d39; font-size: 22px; font-weight: 700; }
+.document-year { margin-left: auto; text-align: right; font-size: 13px; }
+.document-kind { font-size: 11px; letter-spacing: .13em; font-weight: 700; text-align: center; color: #19766d; margin: 0; }
+h1 { font-size: 30px; color: #182d39; text-align: center; margin: 5px 0 30px; }
+.document-identite { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 32px; border: 1px solid #d5e0e3; border-radius: 7px; padding: 16px 20px; gap: 10px 24px; }
+.document-identite dt { color: #51646d; font-size: 12px; }
+.document-identite dd { margin: 0; font-weight: 600; word-break: break-word; }
+h2 { font-size: 19px; margin-bottom: 12px; }
+.document-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.document-table th, .document-table td { padding: 10px 12px; border: 1px solid #cbd8db; }
+.document-table thead { text-align: left; background: #eef5f4; }
+.document-table td:not(:first-child), .document-table th:not(:first-child) { text-align: center; }
+.document-table tfoot { font-weight: 700; color: #145a55; background: #f0f6f5; }
+.document-table tfoot th { text-align: right; }
+.document-note { color: #51646d; font-size: 12px; }
+.attestation-texte { margin: 34px 0 40px; font-size: 16px; line-height: 1.9; }
+.validation { margin: 30px 0 42px auto; max-width: 320px; min-height: 130px; text-align: center; border: 1px solid #d5e0e3; border-radius: 6px; padding: 15px 20px; }
+.validation p { margin: 0; font-weight: 600; }
+.validation .validation-place { margin-top: 8px; font-size: 12px; font-weight: 400; color: #51646d; }
+.document-footer { border-top: 1px solid #d5e0e3; margin-top: 44px; padding-top: 13px; font-size: 11px; color: #51646d; }
+.document-footer p { margin: 0; }
+@media (max-width: 580px) {
+    body { padding: 12px 8px; }
+    .document-paper { padding: 23px 17px; min-height: auto; }
+    .document-header { flex-wrap: wrap; }
+    .document-year { width: 100%; margin: 0; text-align: left; }
+    .document-identite { grid-template-columns: 1fr; }
+    .primary { margin-left: 0; }
+    .document-table th, .document-table td { padding: 6px; }
+}
+@page { size: A4 portrait; margin: 16mm; }
+@media print {
+    body { margin: 0; padding: 0; color: #111; background: #fff; font-size: 12pt; }
+    .document-actions { display: none !important; }
+    .document-layout { max-width: none; margin: 0; }
+    .document-paper { margin: 0; padding: 0; min-height: 0; box-shadow: none; border: 0; }
+    .document-header, .document-identite, .validation, .document-footer { break-inside: avoid; page-break-inside: avoid; }
+    .document-header { border-bottom: 2px solid #333; }
+    .document-logo { color: #111; background: #fff; border: 2px solid #333; }
+    .document-kind, .document-table tfoot { color: #111; }
+    .document-table thead { display: table-header-group; }
+    .document-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .document-table th, .document-table td { border-color: #777; }
+    .document-footer, .document-note, .validation .validation-place { color: #333; }
+}
+

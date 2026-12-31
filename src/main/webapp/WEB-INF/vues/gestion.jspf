@@ -1,0 +1,251 @@
+<%@ page pageEncoding="UTF-8" import="mvc.Vue,entities.Classe,entities.Etudiant,entities.Enseignant,entities.Module,entities.Note" %>
+<%-- Vue des opérations CRUD. Les formulaires envoient les champs à EcoleServlet. --%>
+<% if(pageCourante.equals("classes")) { %>
+<div class="page-intro"><p>Organise les groupes pédagogiques de l’école.</p><span class="count"><%=model.classes.size()%> élément(s)</span></div>
+<div class="management <%=peutEditer?"with-form":""%>">
+<section class="panel list-panel"><div class="section-heading"><div><h2>Liste — Classes</h2><p>Les données ci-dessous proviennent de la base.</p></div></div>
+<% if(model.classes.isEmpty()) { %><div class="empty">Aucun élément à afficher.</div><% } else { %>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Nom de la classe</th><% if(peutEditer) { %><th>Actions</th><% } %></tr></thead><tbody>
+<% for(Classe c:model.classes) { %><tr><td class="id-cell">#<%=c.getId()%></td>
+<td><strong><%=Vue.h(c.getNom())%></strong></td>
+<% if(peutEditer) { %>
+<td><div class="actions">
+    <a class="btn subtle small" href="<%=ctx%>/app/classes?edit=<%=c.getId()%>">Modifier</a>
+    <%-- Une suppression est toujours un POST, jamais un simple lien GET. --%>
+    <form method="post" action="<%=ctx%>/app/classes" data-confirm="Confirmer la suppression ?">
+        <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="supprimer">
+        <input type="hidden" name="id" value="<%=c.getId()%>"><button type="submit" class="btn danger small">Supprimer</button>
+    </form>
+</div></td><% } %></tr><% } %>
+</tbody></table></div><% } %>
+</section>
+<% if(peutEditer) {
+    // L'objet est null pour un ajout ; sinon il contient la ligne à modifier.
+    Classe c=(Classe)model.edition;
+    boolean modification=c!=null;
+%>
+<aside class="panel form-panel" id="formulaire">
+<div class="section-heading"><div><h2><%=modification?"Modifier":"Ajouter"%> une classe</h2><p><%=modification?"Mets à jour les informations.":"Renseigne les informations ci-dessous."%></p></div></div>
+<form method="post" action="<%=ctx%>/app/classes" class="entity-form" >
+    <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="enregistrer">
+    <input type="hidden" name="id" value="<%=modification?c.getId():0%>">
+<div class="field"><label for="nom">Nom de la classe</label>
+<input id="nom" name="nom" type="text" required maxlength="100" value="<%=modification?Vue.h(c.getNom()):""%>">
+</div>
+<div class="form-actions"><button class="btn primary" type="submit"><%=modification?"Enregistrer":"Ajouter"%></button>
+<% if(modification) { %><a class="btn secondary" href="<%=ctx%>/app/classes">Annuler</a><% } %></div>
+</form></aside><% } %></div><% } else if(pageCourante.equals("etudiants")) { %>
+<div class="page-intro"><p>Consulte les étudiants et leurs classes.</p><span class="count"><%=model.etudiants.size()%> élément(s)</span></div>
+<div class="management <%=peutEditer?"with-form":""%>">
+<section class="panel list-panel"><div class="section-heading"><div><h2>Liste — Étudiants</h2><p>Les données ci-dessous proviennent de la base.</p></div></div>
+<% if(model.etudiants.isEmpty()) { %><div class="empty">Aucun élément à afficher.</div><% } else { %>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Étudiant</th><th>Classe</th><th>Email</th><% if(peutEditer) { %><th>Actions</th><% } %></tr></thead><tbody>
+<% for(Etudiant e:model.etudiants) { %><tr><td class="id-cell">#<%=e.getId()%></td>
+<td><strong><%=Vue.h(e.getPrenom()+" "+e.getNom())%></strong></td>
+<td><%=Vue.h(e.getClasse().getNom())%></td>
+<td><%=Vue.h(e.getUtilisateur().getEmail())%></td>
+<% if(peutEditer) { %>
+<td><div class="actions">
+    <a class="btn subtle small" href="<%=ctx%>/app/etudiants?edit=<%=e.getId()%>">Modifier</a>
+    <%-- Une suppression est toujours un POST, jamais un simple lien GET. --%>
+    <form method="post" action="<%=ctx%>/app/etudiants" data-confirm="Confirmer la suppression ?">
+        <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="supprimer">
+        <input type="hidden" name="id" value="<%=e.getId()%>"><button type="submit" class="btn danger small">Supprimer</button>
+    </form>
+</div></td><% } %></tr><% } %>
+</tbody></table></div><% } %>
+</section>
+<% if(peutEditer) {
+    // L'objet est null pour un ajout ; sinon il contient la ligne à modifier.
+    Etudiant e=(Etudiant)model.edition;
+    boolean modification=e!=null;
+%>
+<aside class="panel form-panel" id="formulaire">
+<div class="section-heading"><div><h2><%=modification?"Modifier":"Ajouter"%> un étudiant</h2><p><%=modification?"Mets à jour les informations.":"Renseigne les informations ci-dessous."%></p></div></div>
+<form method="post" action="<%=ctx%>/app/etudiants" class="entity-form" >
+    <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="enregistrer">
+    <input type="hidden" name="id" value="<%=modification?e.getId():0%>">
+<div class="field"><label for="nom">Nom</label>
+<input id="nom" name="nom" type="text" required maxlength="100" value="<%=modification?Vue.h(e.getNom()):""%>">
+</div>
+<div class="field"><label for="prenom">Prénom</label>
+<input id="prenom" name="prenom" type="text" required maxlength="100" value="<%=modification?Vue.h(e.getPrenom()):""%>">
+</div>
+<div class="field"><label for="email">Adresse email</label>
+<input id="email" name="email" type="email" required maxlength="190" value="<%=modification?Vue.h(e.getUtilisateur().getEmail()):""%>">
+</div>
+<div class="field"><label for="classeId">Classe</label>
+<select name="classeId" id="classeId" required>
+<option value="">Sélectionner</option>
+<% for(Classe o:model.classes) { %>
+<option value="<%=o.getId()%>"<%=Vue.selected(o.getId(),modification?e.getClasse().getId():0)%>><%=Vue.h(o.getNom())%></option>
+<% } %>
+</select>
+</div>
+<div class="field"><label for="motDePasse">Mot de passe</label>
+<input id="motDePasse" name="motDePasse" type="password" minlength="8" maxlength="200" autocomplete="new-password" <%=modification?"":"required"%>><small class="muted"><%=modification?"Laisse vide pour garder le mot de passe actuel.":"Au moins 8 caractères."%></small>
+</div>
+<div class="form-actions"><button class="btn primary" type="submit"><%=modification?"Enregistrer":"Ajouter"%></button>
+<% if(modification) { %><a class="btn secondary" href="<%=ctx%>/app/etudiants">Annuler</a><% } %></div>
+</form></aside><% } %></div><% } else if(pageCourante.equals("enseignants")) { %>
+<div class="page-intro"><p>Gère les enseignants et leurs comptes de connexion.</p><span class="count"><%=model.enseignants.size()%> élément(s)</span></div>
+<div class="management <%=peutEditer?"with-form":""%>">
+<section class="panel list-panel"><div class="section-heading"><div><h2>Liste — Enseignants</h2><p>Les données ci-dessous proviennent de la base.</p></div></div>
+<% if(model.enseignants.isEmpty()) { %><div class="empty">Aucun élément à afficher.</div><% } else { %>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Enseignant</th><th>Spécialité</th><th>Email</th><% if(peutEditer) { %><th>Actions</th><% } %></tr></thead><tbody>
+<% for(Enseignant e:model.enseignants) { %><tr><td class="id-cell">#<%=e.getId()%></td>
+<td><strong><%=Vue.h(e.getPrenom()+" "+e.getNom())%></strong></td>
+<td><%=Vue.h(e.getSpecialite())%></td>
+<td><%=Vue.h(e.getUtilisateur().getEmail())%></td>
+<% if(peutEditer) { %>
+<td><div class="actions">
+    <a class="btn subtle small" href="<%=ctx%>/app/enseignants?edit=<%=e.getId()%>">Modifier</a>
+    <%-- Une suppression est toujours un POST, jamais un simple lien GET. --%>
+    <form method="post" action="<%=ctx%>/app/enseignants" data-confirm="Confirmer la suppression ?">
+        <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="supprimer">
+        <input type="hidden" name="id" value="<%=e.getId()%>"><button type="submit" class="btn danger small">Supprimer</button>
+    </form>
+</div></td><% } %></tr><% } %>
+</tbody></table></div><% } %>
+</section>
+<% if(peutEditer) {
+    // L'objet est null pour un ajout ; sinon il contient la ligne à modifier.
+    Enseignant e=(Enseignant)model.edition;
+    boolean modification=e!=null;
+%>
+<aside class="panel form-panel" id="formulaire">
+<div class="section-heading"><div><h2><%=modification?"Modifier":"Ajouter"%> un enseignant</h2><p><%=modification?"Mets à jour les informations.":"Renseigne les informations ci-dessous."%></p></div></div>
+<form method="post" action="<%=ctx%>/app/enseignants" class="entity-form" >
+    <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="enregistrer">
+    <input type="hidden" name="id" value="<%=modification?e.getId():0%>">
+<div class="field"><label for="nom">Nom</label>
+<input id="nom" name="nom" type="text" required maxlength="100" value="<%=modification?Vue.h(e.getNom()):""%>">
+</div>
+<div class="field"><label for="prenom">Prénom</label>
+<input id="prenom" name="prenom" type="text" required maxlength="100" value="<%=modification?Vue.h(e.getPrenom()):""%>">
+</div>
+<div class="field"><label for="specialite">Spécialité</label>
+<input id="specialite" name="specialite" type="text" required maxlength="100" value="<%=modification?Vue.h(e.getSpecialite()):""%>">
+</div>
+<div class="field"><label for="email">Adresse email</label>
+<input id="email" name="email" type="email" required maxlength="190" value="<%=modification?Vue.h(e.getUtilisateur().getEmail()):""%>">
+</div>
+<div class="field"><label for="motDePasse">Mot de passe</label>
+<input id="motDePasse" name="motDePasse" type="password" minlength="8" maxlength="200" autocomplete="new-password" <%=modification?"":"required"%>><small class="muted"><%=modification?"Laisse vide pour garder le mot de passe actuel.":"Au moins 8 caractères."%></small>
+</div>
+<div class="form-actions"><button class="btn primary" type="submit"><%=modification?"Enregistrer":"Ajouter"%></button>
+<% if(modification) { %><a class="btn secondary" href="<%=ctx%>/app/enseignants">Annuler</a><% } %></div>
+</form></aside><% } %></div><% } else if(pageCourante.equals("modules")) { %>
+<div class="page-intro"><p>Consulte les matières, les enseignants et les coefficients.</p><span class="count"><%=model.modules.size()%> élément(s)</span></div>
+<div class="management <%=peutEditer?"with-form":""%>">
+<section class="panel list-panel"><div class="section-heading"><div><h2>Liste — Modules</h2><p>Les données ci-dessous proviennent de la base.</p></div></div>
+<% if(model.modules.isEmpty()) { %><div class="empty">Aucun élément à afficher.</div><% } else { %>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Module</th><th>Classe</th><th>Enseignant</th><th>Coefficient</th><% if(peutEditer) { %><th>Actions</th><% } %></tr></thead><tbody>
+<% for(Module m:model.modules) { %><tr><td class="id-cell">#<%=m.getId()%></td>
+<td><strong><%=Vue.h(m.getNom())%></strong></td>
+<td><%=Vue.h(m.getClasse().getNom())%></td>
+<td><%=Vue.h(m.getEnseignant().getPrenom()+" "+m.getEnseignant().getNom())%></td>
+<td><%=Vue.nombre(m.getCoefficient())%></td>
+<% if(peutEditer) { %>
+<td><div class="actions">
+    <a class="btn subtle small" href="<%=ctx%>/app/modules?edit=<%=m.getId()%>">Modifier</a>
+    <%-- Une suppression est toujours un POST, jamais un simple lien GET. --%>
+    <form method="post" action="<%=ctx%>/app/modules" data-confirm="Confirmer la suppression ?">
+        <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="supprimer">
+        <input type="hidden" name="id" value="<%=m.getId()%>"><button type="submit" class="btn danger small">Supprimer</button>
+    </form>
+</div></td><% } %></tr><% } %>
+</tbody></table></div><% } %>
+</section>
+<% if(peutEditer) {
+    // L'objet est null pour un ajout ; sinon il contient la ligne à modifier.
+    Module m=(Module)model.edition;
+    boolean modification=m!=null;
+%>
+<aside class="panel form-panel" id="formulaire">
+<div class="section-heading"><div><h2><%=modification?"Modifier":"Ajouter"%> un module</h2><p><%=modification?"Mets à jour les informations.":"Renseigne les informations ci-dessous."%></p></div></div>
+<form method="post" action="<%=ctx%>/app/modules" class="entity-form" >
+    <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="enregistrer">
+    <input type="hidden" name="id" value="<%=modification?m.getId():0%>">
+<div class="field"><label for="nom">Nom du module</label>
+<input id="nom" name="nom" type="text" required maxlength="120" value="<%=modification?Vue.h(m.getNom()):""%>">
+</div>
+<div class="field"><label for="coefficient">Coefficient</label>
+<input id="coefficient" name="coefficient" type="number" min="0.1" max="100" step="0.1" required value="<%=modification?String.valueOf(m.getCoefficient()):"1"%>">
+</div>
+<div class="field"><label for="classeId">Classe</label>
+<select name="classeId" id="classeId" required>
+<option value="">Sélectionner</option>
+<% for(Classe o:model.classes) { %>
+<option value="<%=o.getId()%>"<%=Vue.selected(o.getId(),modification?m.getClasse().getId():0)%>><%=Vue.h(o.getNom())%></option>
+<% } %>
+</select>
+</div>
+<div class="field"><label for="enseignantId">Enseignant</label>
+<select name="enseignantId" id="enseignantId" required>
+<option value="">Sélectionner</option>
+<% for(Enseignant o:model.enseignants) { %>
+<option value="<%=o.getId()%>"<%=Vue.selected(o.getId(),modification?m.getEnseignant().getId():0)%>><%=Vue.h(o.getPrenom()+" "+o.getNom())%></option>
+<% } %>
+</select>
+</div>
+<div class="form-actions"><button class="btn primary" type="submit"><%=modification?"Enregistrer":"Ajouter"%></button>
+<% if(modification) { %><a class="btn secondary" href="<%=ctx%>/app/modules">Annuler</a><% } %></div>
+</form></aside><% } %></div><% } else if(pageCourante.equals("notes")) { %>
+<div class="page-intro"><p>Consulte les résultats par étudiant et par module.</p><span class="count"><%=model.notes.size()%> élément(s)</span></div>
+<% if(etudiant) { %>
+<div class="summary-strip"><div><small>Moyenne pondérée</small><strong><%=model.moyenne==null?"—":Vue.nombre(model.moyenne)+"/20"%></strong></div><span>Calculée à partir des modules déjà notés et de leurs coefficients.</span></div>
+<% } %>
+<div class="management <%=peutEditer?"with-form":""%>">
+<section class="panel list-panel"><div class="section-heading"><div><h2>Liste — Notes</h2><p>Les données ci-dessous proviennent de la base.</p></div></div>
+<% if(model.notes.isEmpty()) { %><div class="empty">Aucun élément à afficher.</div><% } else { %>
+<div class="table-scroll"><table><thead><tr><th>ID</th><th>Étudiant</th><th>Module</th><th>Classe</th><th>Note /20</th><% if(peutEditer) { %><th>Actions</th><% } %></tr></thead><tbody>
+<% for(Note n:model.notes) { %><tr><td class="id-cell">#<%=n.getId()%></td>
+<td><strong><%=Vue.h(n.getEtudiant().getPrenom()+" "+n.getEtudiant().getNom())%></strong></td>
+<td><%=Vue.h(n.getModule().getNom())%></td>
+<td><%=Vue.h(n.getModule().getClasse().getNom())%></td>
+<td><%=Vue.nombre(n.getValeur())%> / 20</td>
+<% if(peutEditer) { %>
+<td><div class="actions">
+    <a class="btn subtle small" href="<%=ctx%>/app/notes?edit=<%=n.getId()%>">Modifier</a>
+    <%-- Une suppression est toujours un POST, jamais un simple lien GET. --%>
+    <form method="post" action="<%=ctx%>/app/notes" data-confirm="Confirmer la suppression ?">
+        <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="supprimer">
+        <input type="hidden" name="id" value="<%=n.getId()%>"><button type="submit" class="btn danger small">Supprimer</button>
+    </form>
+</div></td><% } %></tr><% } %>
+</tbody></table></div><% } %>
+</section>
+<% if(peutEditer) {
+    // L'objet est null pour un ajout ; sinon il contient la ligne à modifier.
+    Note n=(Note)model.edition;
+    boolean modification=n!=null;
+%>
+<aside class="panel form-panel" id="formulaire">
+<div class="section-heading"><div><h2><%=modification?"Modifier":"Ajouter"%> une note</h2><p><%=modification?"Mets à jour les informations.":"Renseigne les informations ci-dessous."%></p></div></div>
+<form method="post" action="<%=ctx%>/app/notes" class="entity-form" id="note-form">
+    <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="enregistrer">
+    <input type="hidden" name="id" value="<%=modification?n.getId():0%>">
+<div class="field"><label for="moduleId">Module</label>
+<select name="moduleId" id="moduleId" required>
+<option value="">Sélectionner</option>
+<% for(Module o:model.modules) { %>
+<option value="<%=o.getId()%>"<%=Vue.selected(o.getId(),modification?n.getModule().getId():0)%> data-classe="<%=o.getClasse().getId()%>"><%=Vue.h(o.getNom()+" · "+o.getClasse().getNom())%></option>
+<% } %>
+</select>
+</div>
+<div class="field"><label for="etudiantId">Étudiant</label>
+<select name="etudiantId" id="etudiantId" required>
+<option value="">Sélectionner</option>
+<% for(Etudiant o:model.etudiants) { %>
+<option value="<%=o.getId()%>"<%=Vue.selected(o.getId(),modification?n.getEtudiant().getId():0)%> data-classe="<%=o.getClasse().getId()%>"><%=Vue.h(o.getPrenom()+" "+o.getNom()+" · "+o.getClasse().getNom())%></option>
+<% } %>
+</select>
+<small class="muted">L’étudiant doit être inscrit dans la classe du module.</small>
+</div>
+<div class="field"><label for="valeur">Note sur 20</label>
+<input id="valeur" name="valeur" type="number" min="0" max="20" step="0.01" required value="<%=modification?String.valueOf(n.getValeur()):""%>">
+</div>
+<div class="form-actions"><button class="btn primary" type="submit"><%=modification?"Enregistrer":"Ajouter"%></button>
+<% if(modification) { %><a class="btn secondary" href="<%=ctx%>/app/notes">Annuler</a><% } %></div>
+</form></aside><% } %></div><% } %>

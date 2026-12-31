@@ -1,0 +1,14 @@
+<%@ page pageEncoding="UTF-8" import="mvc.Vue,entities.Classe,entities.Etudiant,entities.Enseignant,entities.Module,entities.Note" %>
+<%-- Les utilisateurs peuvent modifier leur propre mot de passe, pas leur rôle. --%>
+<section class="panel account-panel">
+    <div class="section-heading"><div><h2>Informations du compte</h2><p>Gère la sécurité de ta connexion.</p></div></div>
+    <dl class="account-details"><dt>Adresse de connexion</dt><dd><%=Vue.h(compte.email())%></dd><dt>Rôle</dt><dd><%=Vue.h(role)%></dd></dl>
+    <h3>Modifier le mot de passe</h3>
+    <form class="form-grid" action="<%=ctx%>/app/compte" method="post">
+        <input type="hidden" name="csrf" value="<%=csrf%>"><input type="hidden" name="action" value="password">
+        <div class="field full"><label for="ancien">Mot de passe actuel</label><input id="ancien" type="password" name="ancien" required maxlength="200" autocomplete="current-password"></div>
+        <div class="field"><label for="nouveau">Nouveau mot de passe</label><input id="nouveau" type="password" name="nouveau" required minlength="8" maxlength="200" autocomplete="new-password"></div>
+        <div class="field"><label for="confirmation">Confirmation</label><input id="confirmation" type="password" name="confirmation" required minlength="8" maxlength="200" autocomplete="new-password"></div>
+        <div class="form-actions full"><button type="submit" class="btn primary">Enregistrer le mot de passe</button></div>
+    </form>
+</section>

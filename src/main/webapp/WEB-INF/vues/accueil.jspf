@@ -1,0 +1,60 @@
+<%@ page pageEncoding="UTF-8" import="mvc.Vue,entities.Classe,entities.Etudiant,entities.Enseignant,entities.Module,entities.Note" %>
+<%-- Le tableau de bord utilise uniquement les listes autorisées du Model. --%>
+<section class="welcome">
+    <div>
+        <p class="eyebrow"><%=admin?"PILOTAGE":enseignant?"ENSEIGNEMENT":"MES ÉTUDES"%></p>
+        <h2>Bonjour, <%=Vue.h(admin?"administrateur":nom)%>.</h2>
+        <p><%=admin?"Retrouve les indicateurs de ton établissement et gère les données scolaires."
+            :enseignant?"Consulte les étudiants de tes classes et saisis leurs résultats."
+            :"Retrouve tes matières, tes notes et ta moyenne pondérée."%></p>
+    </div>
+    <a class="btn welcome-link" href="<%=ctx%>/app/<%=admin?"etudiants":"notes"%>"><%=admin?"Gérer les étudiants":"Consulter les notes"%> →</a>
+</section>
+<div class="stats">
+    <% if(admin) { %>
+    <a class="stat" href="<%=ctx%>/app/etudiants"><span>Étudiants</span><strong><%=model.etudiants.size()%></strong><small>Inscrits dans l'école</small></a>
+    <a class="stat" href="<%=ctx%>/app/enseignants"><span>Enseignants</span><strong><%=model.enseignants.size()%></strong><small>Comptes actifs dans l'école</small></a>
+    <a class="stat" href="<%=ctx%>/app/classes"><span>Classes</span><strong><%=model.classes.size()%></strong><small>Groupes pédagogiques</small></a>
+    <a class="stat" href="<%=ctx%>/app/modules"><span>Modules</span><strong><%=model.modules.size()%></strong><small>Matières enseignées</small></a>
+    <% } else if(enseignant) { %>
+    <a class="stat" href="<%=ctx%>/app/modules"><span>Mes modules</span><strong><%=model.modules.size()%></strong><small>Matières attribuées</small></a>
+    <a class="stat" href="<%=ctx%>/app/etudiants"><span>Mes étudiants</span><strong><%=model.etudiants.size()%></strong><small>Étudiants des classes suivies</small></a>
+    <a class="stat" href="<%=ctx%>/app/notes"><span>Notes saisies</span><strong><%=model.notes.size()%></strong><small>Résultats enregistrés</small></a>
+    <% } else { %>
+    <a class="stat" href="<%=ctx%>/app/modules"><span>Mes modules</span><strong><%=model.modules.size()%></strong><small><%=Vue.h(model.profilEtudiant.getClasse().getNom())%></small></a>
+    <a class="stat" href="<%=ctx%>/app/notes"><span>Notes disponibles</span><strong><%=model.notes.size()%></strong><small>Résultats publiés</small></a>
+    <a class="stat" href="<%=ctx%>/app/notes"><span>Moyenne pondérée</span><strong><%=model.moyenne==null?"—":Vue.nombre(model.moyenne)+"/20"%></strong><small>Modules déjà notés</small></a>
+    <% } %>
+</div>
+<% if(etudiant) { %>
+<section class="panel">
+    <div class="section-heading"><div><h2>Mes documents</h2><p>Consulter, imprimer ou enregistrer en PDF.</p></div></div>
+    <a class="btn" href="<%=ctx%>/app/releve">Relev&#233; de notes</a>
+    <a class="btn" href="<%=ctx%>/app/attestation">Attestation scolaire</a>
+</section>
+<% } else { %>
+<section class="panel">
+    <div class="section-heading"><div><h2><%=admin?"Gestion des horaires":"Mon emploi du temps"%></h2><p>Consulter les cours et les heures hebdomadaires.</p></div></div>
+    <a class="btn" href="<%=ctx%>/app/horaires"><%=admin?"G&#233;rer les emplois du temps":"Consulter mon horaire"%></a>
+</section>
+<% } %>
+<div class="dashboard-grid">
+    <section class="panel">
+        <div class="section-heading"><div><h2>Modules <%=admin?"de l'école":""%></h2><p>Enseignements et classes associées</p></div><a href="<%=ctx%>/app/modules" class="link">Tout voir →</a></div>
+        <% if(model.modules.isEmpty()) { %><p class="empty">Aucun module pour le moment.</p><% } %>
+        <div class="module-list">
+        <% int limiteModules=0; for(Module m:model.modules) { if(limiteModules++>=5) break; %>
+            <div class="module-row"><span class="module-emblem"><%=Vue.h(m.getNom().substring(0,1).toUpperCase(java.util.Locale.ROOT))%></span><div><strong><%=Vue.h(m.getNom())%></strong><small><%=Vue.h(m.getClasse().getNom())%> · <%=Vue.h(m.getEnseignant().getPrenom()+" "+m.getEnseignant().getNom())%></small></div><span class="pill">Coef. <%=Vue.nombre(m.getCoefficient())%></span></div>
+        <% } %>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="section-heading"><div><h2>Notes récentes</h2><p>Derniers résultats enregistrés</p></div><a href="<%=ctx%>/app/notes" class="link">Tout voir →</a></div>
+        <% if(model.notes.isEmpty()) { %><p class="empty">Aucune note disponible.</p><% } %>
+        <% for(int i=model.notes.size()-1;i>=Math.max(0,model.notes.size()-5);i--) { Note n=model.notes.get(i); %>
+            <div class="note-row"><div><strong><%=Vue.h(n.getModule().getNom())%></strong>
+            <small><%=etudiant?Vue.h(n.getModule().getClasse().getNom()):Vue.h(n.getEtudiant().getPrenom()+" "+n.getEtudiant().getNom())%></small></div>
+            <span class="grade <%=n.getValeur()>=10?"grade-good":"grade-low"%>"><%=Vue.nombre(n.getValeur())%><small>/20</small></span></div>
+        <% } %>
+    </section>
+</div>

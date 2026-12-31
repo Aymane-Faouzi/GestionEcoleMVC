@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-mapping PUBLIC "-//Hibernate/Hibernate Mapping DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-mapping-3.0.dtd">
+<hibernate-mapping package="entities">
+    <class name="Horaire" table="horaire_cours" lazy="false">
+        <id name="id" type="integer" column="id"><generator class="identity"/></id>
+        <many-to-one name="module" class="Module" column="module_id" not-null="true" lazy="false"/>
+        <property name="jour" column="jour_semaine" not-null="true"/>
+        <property name="debut" column="minute_debut" not-null="true"/>
+        <property name="fin" column="minute_fin" not-null="true"/>
+    </class>
+</hibernate-mapping>
